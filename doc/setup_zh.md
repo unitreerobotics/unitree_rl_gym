@@ -96,14 +96,25 @@ python 1080_balls_of_solitude.py
 git clone https://github.com/leggedrobotics/rsl_rl.git
 ```
 
-#### 2.3.2 切换分支
+#### 2.3.2 选择版本
 
-切换到 v1.0.2 分支：
+检出 v1.0.2 标签。
 
 ```bash
 cd rsl_rl
 git checkout v1.0.2
 ```
+
+**使用 v1.0.2 训练 LSTM 时请注意**（包括 G1 的循环策略）
+
+如 [#102](https://github.com/unitreerobotics/unitree_rl_gym/issues/102) 所述，这个版本生成循环训练小批次时，会把动作网络的 LSTM 状态传给价值网络。要保留 v1.0.2 接口，可在安装前打开当前检出目录中的 [`rsl_rl/storage/rollout_storage.py`](https://github.com/leggedrobotics/rsl_rl/blob/v1.0.2/rsl_rl/storage/rollout_storage.py#L230)，只修改这一行最后的变量名。
+
+```diff
+-                hid_c_batch = hid_c_batch[0] if len(hid_c_batch)==1 else hid_a_batch
++                hid_c_batch = hid_c_batch[0] if len(hid_c_batch)==1 else hid_c_batch
+```
+
+这样可以保留价值网络自己的隐藏状态和细胞状态，单状态的 GRU 分支不受影响。[上游 v2 更新](https://github.com/leggedrobotics/rsl_rl/commit/51d06cff9287e29ca3acc4095f293aab1bc51a7f) 包含同一修正，也包含其他接口变动。
 
 #### 2.3.3 安装
 
