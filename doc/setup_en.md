@@ -96,14 +96,25 @@ Clone the repository using Git:
 git clone https://github.com/leggedrobotics/rsl_rl.git
 ```
 
-#### 2.3.2 Switch Branch
+#### 2.3.2 Select the version
 
-Switch to the v1.0.2 branch:
+Check out the v1.0.2 tag.
 
 ```bash
 cd rsl_rl
 git checkout v1.0.2
 ```
+
+**LSTM training with v1.0.2** (including the G1 recurrent policy)
+
+As reported in [#102](https://github.com/unitreerobotics/unitree_rl_gym/issues/102), the pinned version passes the actor's LSTM state to the critic when preparing recurrent mini-batches. To keep the v1.0.2 API, edit [the critic assignment in `rsl_rl/storage/rollout_storage.py`](https://github.com/leggedrobotics/rsl_rl/blob/v1.0.2/rsl_rl/storage/rollout_storage.py#L230) in this checkout before installation. Change only the last operand on that line.
+
+```diff
+-                hid_c_batch = hid_c_batch[0] if len(hid_c_batch)==1 else hid_a_batch
++                hid_c_batch = hid_c_batch[0] if len(hid_c_batch)==1 else hid_c_batch
+```
+
+This keeps the critic's own hidden and cell states. The single-state GRU case is unchanged. The same correction is part of the [upstream v2 update](https://github.com/leggedrobotics/rsl_rl/commit/51d06cff9287e29ca3acc4095f293aab1bc51a7f), alongside other API changes.
 
 #### 2.3.3 Install
 
