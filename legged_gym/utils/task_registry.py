@@ -98,8 +98,8 @@ class TaskRegistry():
         if train_cfg is None:
             if name is None:
                 raise ValueError("Either 'name' or 'train_cfg' must be not None")
-            # load config files
-            _, train_cfg = self.get_cfgs(name)
+            # Avoid copying the config seed back into the initialized environment.
+            train_cfg = self.train_cfgs[name]
         else:
             if name is not None:
                 print(f"'train_cfg' provided -> Ignoring 'name={name}'")
