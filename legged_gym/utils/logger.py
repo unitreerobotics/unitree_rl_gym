@@ -25,7 +25,8 @@ class Logger:
 
     def reset(self):
         self.state_log.clear()
-        self.rew_log.clear()   
+        self.rew_log.clear()
+        self.num_episodes = 0
 
     def print_rewards(self):
         print("Average rewards per second:")
