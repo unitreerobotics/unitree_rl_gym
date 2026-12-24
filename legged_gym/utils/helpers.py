@@ -1,4 +1,5 @@
 import os
+import re
 import copy
 import torch
 import numpy as np
@@ -85,9 +86,14 @@ def get_load_path(root, load_run=-1, checkpoint=-1):
         load_run = os.path.join(root, load_run)
 
     if checkpoint==-1:
-        models = [file for file in os.listdir(load_run) if 'model' in file]
-        models.sort(key=lambda m: '{0:0>15}'.format(m))
-        model = models[-1]
+        models = []
+        for name in os.listdir(load_run):
+            match = re.fullmatch(r"model_([0-9]+)\.pt", name)
+            if match and os.path.isfile(os.path.join(load_run, name)):
+                models.append((int(match.group(1)), name))
+        if not models:
+            raise ValueError(f"No numbered checkpoints in this directory: {load_run}")
+        model = max(models)[1]
     else:
         model = "model_{}.pt".format(checkpoint) 
 
