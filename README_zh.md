@@ -82,6 +82,17 @@ Play 会导出 Actor 网络，保存于 `logs/{experiment_name}/exported/policie
 - 普通网络（MLP）导出为 `policy_1.pt`
 - RNN 网络，导出为 `policy_lstm_1.pt`
   
+在仓库根目录运行以下命令，可将 Play 导出的可信 TorchScript 策略或仓库自带的策略转换成 ONNX。训练检查点（`model_<iteration>.pt`）需先通过 Play 导出。
+
+```bash
+python -m pip install onnx==1.16.2
+python legged_gym/scripts/export_onnx.py deploy/pre_train/g1/motion.pt g1.onnx
+```
+
+模型每次推理一步（批大小为 1，数据类型为 float32）。
+- MLP 策略输入 `obs`，输出 `actions`。
+- LSTM 策略还需输入 `hidden` 和 `cell`。每个回合开始时将两者清零，之后每一步都将 `next_hidden` 和 `next_cell` 作为下一步的状态输入。以自带的 G1 策略为例，`obs` 的形状为 `[1, 47]`，`actions` 为 `[1, 12]`，两个状态均为 `[1, 1, 64]`。
+
 ### Play 效果
 
 | Go2 | G1 | H1 | H1_2 |
