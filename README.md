@@ -82,6 +82,17 @@ Play exports the Actor network, saving it in `logs/{experiment_name}/exported/po
 - Standard networks (MLP) are exported as `policy_1.pt`.
 - RNN networks are exported as `policy_lstm_1.pt`.
 
+To convert a trusted TorchScript policy from Play or one of the bundled models to ONNX, run the following from the repository root. Training checkpoints (`model_<iteration>.pt`) must first go through Play.
+
+```bash
+python -m pip install onnx==1.16.2
+python legged_gym/scripts/export_onnx.py deploy/pre_train/g1/motion.pt g1.onnx
+```
+
+The graph takes one step at a time (batch size 1, float32).
+- MLP policies take `obs` and return `actions`.
+- LSTM policies also take `hidden` and `cell`. Initialize both to zero at the start of each episode and feed `next_hidden` and `next_cell` back at the next step. For the bundled G1 policy, `obs` has shape `[1, 47]`, `actions` has shape `[1, 12]` and both states have shape `[1, 1, 64]`.
+
 ### Play Results
 
 | Go2 | G1 | H1 | H1_2 |
